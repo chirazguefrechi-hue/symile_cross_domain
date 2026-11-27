@@ -1,0 +1,36 @@
+# ---- Donnees et derives MIMIC : NE JAMAIS publier (accord PhysioNet) ----
+*.npy
+*.npz
+*.csv
+*.csv.gz
+*.parquet
+*.pkl
+*.pth
+*.pt
+*.ckpt
+data/
+data_npy/
+symile_mimic_data/
+v15/
+seeds_v13/
+seeds_thoracic_v13/
+probe_v14/
+predictions/
+
+# ---- Sorties et journaux (peuvent contenir des identifiants d'admission) ----
+*.log
+results_*.json
+figures_*/
+*.pdf
+*.png
+
+# ---- Python / editeurs ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

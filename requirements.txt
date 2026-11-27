@@ -1,0 +1,8 @@
+# Versions utilisees pour l'article (Python 3.11.2, CPU)
+torch==2.10.0
+torchvision==0.25.0
+scikit-learn==1.8.0
+numpy==2.4.3
+pandas
+matplotlib
+tqdm
