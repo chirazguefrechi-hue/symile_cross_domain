@@ -26,6 +26,7 @@ $env:PYTHONIOENCODING="utf-8"
   python symile_calibration_v14.py                 > 10_calibration.log 2>&1
   python symile_linear_probe_v14.py                > 11_linear_probe.log 2>&1
   python symile_probe_baselines_v14.py             > 12_probe_baselines.log 2>&1
+  python symile_calibration_ci_v15.py              > 13_calibration_ci.log 2>&1
   (steps 3-4 can be chained with run_v15_rest.ps1)
 
 5. Figures
@@ -34,4 +35,14 @@ $env:PYTHONIOENCODING="utf-8"
   python make_fig4_label_efficiency_v15.py <folder with results_linear_probe_v14.json, results_probe_baselines_v14.json and 09_results_tables.log>
 
 6. Tables
-  python make_tables.py <folder with 09_results_tables.log, 10_calibration.log and the results_*.json files>
+  python make_tables.py <folder with 09_results_tables.log, 10_calibration.log, 13_calibration_ci.log and the results_*.json files>
+
+7. Additional analyses
+  CLIP-initialized fine-tuning (outputs in v15\ft_clip):
+    powershell -ExecutionPolicy Bypass -File .\run_v15_clipft.ps1
+  Pretraining seeds 43 and 44 for Symile and CLIP, linear probes (outputs in v15\pt_s43, v15\pt_s44):
+    powershell -ExecutionPolicy Bypass -File .\run_v15_pretrain_seeds.ps1 [-WithFinetune]
+  Shapley analysis with non-pretrained arms, seeds 101-102 (outputs in v15\np_shap):
+    powershell -ExecutionPolicy Bypass -File .\run_v15_np_shapley.ps1
+  Laboratory input without presence indicators, seeds 101-102 (outputs in v15\lab_noind):
+    powershell -ExecutionPolicy Bypass -File .\run_v15_lab_ablation.ps1

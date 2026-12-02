@@ -14,7 +14,7 @@ ARMS = [("Lab-only", "Lab", {"Lab"}), ("ECG-only", "ECG", {"ECG"}),
         ("CXR-only", "CXR", {"CXR"}), ("ECG+Lab", "ECG+Lab", {"ECG", "Lab"}),
         ("CXR+Lab", "CXR+Lab", {"CXR", "Lab"}), ("CXR+ECG", "CXR+ECG", {"CXR", "ECG"}),
         ("Trimodal", "Trimodal", {"CXR", "ECG", "Lab"}),
-        ("Trimodal-NoPretrain", "Trimodal-NoPretrain", {"CXR", "ECG", "Lab"})]
+        ("Trimodal-NoPretrain", "Trimodal-NoSymile", {"CXR", "ECG", "Lab"})]
 
 vals, fam = {"Cardiac": {}, "Thoracic": {}}, None
 row = re.compile(r"^([A-Za-z+\-]+) & ([0-9.]+) \[([0-9.]+)--([0-9.]+)\] &")

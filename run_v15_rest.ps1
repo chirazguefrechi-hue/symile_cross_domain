@@ -13,7 +13,8 @@ $steps = @(
   @("09",  "results_tables_v13.py",                     "09_results_tables.log"),
   @("10",  "symile_calibration_v14.py",                 "10_calibration.log"),
   @("11",  "symile_linear_probe_v14.py",                "11_linear_probe.log"),
-  @("12",  "symile_probe_baselines_v14.py",             "12_probe_baselines.log")
+  @("12",  "symile_probe_baselines_v14.py",             "12_probe_baselines.log"),
+  @("13",  "symile_calibration_ci_v15.py",              "13_calibration_ci.log")
 )
 
 $order = @($steps | ForEach-Object { $_[0] })

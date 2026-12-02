@@ -44,7 +44,7 @@ def table_performance():
             prc[(fam, m.group(1))] = m.groups()[1:]
     arms = [("CXR-only", "CXR"), ("ECG-only", "ECG"), ("Lab-only", "Lab"), ("CXR+ECG", "CXR+ECG"),
             ("CXR+Lab", "CXR+Lab"), ("ECG+Lab", "ECG+Lab"), ("Trimodal", "Trimodal"), None,
-            ("Trimodal-NoPretrain", "Trimodal-NoPretrain")]
+            ("Trimodal-NoPretrain", "Trimodal-NoSymile")]
     heads = {"C": ("Cardiac domain", "HF & AF & IHD"), "T": ("Thoracic domain", "Pneumonia & Edema & Effusion")}
 
     def cell(v, i, bold=False):
@@ -82,7 +82,7 @@ def table_contrasts():
                       ("G3 Pneumonia: CXR > ECG", "G3: PNA, CXR $>$ ECG")):
         c = C[key]
         out.append(row(name, c["estimate"], c["ic95"][0], c["ic95"][1], c["p_holm"], p3))
-    out += ["\\midrule", "\\multicolumn{3}{l}{\\emph{Exploratory, Trimodal $-$ NoPretrain}} \\\\"]
+    out += ["\\midrule", "\\multicolumn{3}{l}{\\emph{Exploratory, Trimodal $-$ NoSymile}} \\\\"]
     for k, name in (("cardiac", "Cardiac"), ("thoracic", "Thoracic")):
         s = S[k]
         out.append(row(name, s["delta_macro_auroc"], s["ic95"][0], s["ic95"][1], s["p_boot_unadjusted"], p3))
@@ -91,17 +91,39 @@ def table_contrasts():
 
 def table_calibration():
     nm = {"HF": "HF", "AF": "AF", "IHD": "IHD", "PNA": "Pneumonia", "EDEMA": "Edema", "EFFUSION": "Effusion"}
-    rows = []
+    base = {}
     num = r"([+\-0-9.]+)"
     for line in open(find("10_calibration.log", "v15_10_calibration.log"), encoding="utf-8-sig"):
         m = re.match(r"^Trimodal\s+(HF|AF|IHD|PNA|EDEMA|EFFUSION)\s+" + r"\s+".join([num] * 6) + r" \|\s+"
                      + r"\s+".join([num] * 5), line)
         if m:
             g = m.groups()
-            f = lambda x: x.replace("-", "$-$") if x.startswith("-") else x.lstrip("+")
-            rows.append(f"{nm[g[0]]} & {g[1]} & {g[2]} / {g[7]} & {g[3]} / {g[8]} & {g[4]} / {g[9]} "
-                        f"& {f(g[5])} / {f(g[10])} & {g[6]} / {g[11]} \\\\")
-    return "\n".join(rows[:3] + ["\\midrule"] + rows[3:])
+            base[g[0]] = {"raw": (g[1], g[2], g[3:7]), "recal": (g[1], g[7], g[8:12])}
+    ci = r"([+\-][0-9.]+) \[([+\-][0-9.]+),([+\-][0-9.]+)\]"
+    vals = {}
+    for line in open(find("13_calibration_ci.log", "v15_13_calibration_ci.log"), encoding="utf-8-sig"):
+        m = re.match(r"^(HF|AF|IHD|PNA|EDEMA|EFFUSION)\s+(raw|recal)\s+" + r"\s+".join([ci] * 4), line)
+        if m:
+            vals[(m.group(1), m.group(2))] = [float(x) for x in m.groups()[2:]]
+
+    def fmt(point, v, nd):
+        f = lambda x: (f"$-${abs(x):.{nd}f}" if x < 0 else f"{x:.{nd}f}")
+        p = point.lstrip("+")
+        p = "$-$" + p[1:] if p.startswith("-") else p
+        return f"{p} [{f(v[1])}, {f(v[2])}]"
+
+    rows = []
+    for lab in ("HF", "AF", "IHD", "PNA", "EDEMA", "EFFUSION"):
+        if lab == "PNA":
+            rows.append("\\midrule")
+        for kind in ("raw", "recal"):
+            prev, mp, pts = base[lab][kind]
+            v = vals[(lab, kind)]
+            first = f"{nm[lab]} & {prev}" if kind == "raw" else " & "
+            label = "Raw" if kind == "raw" else "Platt"
+            rows.append(f"{first} & {label} & {mp} & {fmt(pts[0], v[0:3], 3)} & {fmt(pts[1], v[3:6], 3)} "
+                        f"& {fmt(pts[2], v[6:9], 2)} & {fmt(pts[3], v[9:12], 2)} \\\\")
+    return "\n".join(rows)
 
 
 def table_probe():
